@@ -1,0 +1,145 @@
+﻿{
+  "query": "moon",
+  "results": [
+    {
+      "word": "toon",
+      "category": "perfect",
+      "score": 0.17025797,
+      "probabilities": {
+        "non_rhyme": 0.000061990286,
+        "near_rhyme": 0.8296801,
+        "perfect_rhyme": 0.17025797
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "T UW1 N"
+    },
+    {
+      "word": "toone",
+      "category": "perfect",
+      "score": 0.17025797,
+      "probabilities": {
+        "non_rhyme": 0.000061990286,
+        "near_rhyme": 0.8296801,
+        "perfect_rhyme": 0.17025797
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "T UW1 N"
+    },
+    {
+      "word": "tune",
+      "category": "perfect",
+      "score": 0.17025797,
+      "probabilities": {
+        "non_rhyme": 0.000061990286,
+        "near_rhyme": 0.8296801,
+        "perfect_rhyme": 0.17025797
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "T UW1 N"
+    },
+    {
+      "word": "soon",
+      "category": "perfect",
+      "score": 0.17000985,
+      "probabilities": {
+        "non_rhyme": 0.00006111149,
+        "near_rhyme": 0.829929,
+        "perfect_rhyme": 0.17000985
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "S UW1 N"
+    },
+    {
+      "word": "suen",
+      "category": "perfect",
+      "score": 0.17000985,
+      "probabilities": {
+        "non_rhyme": 0.00006111149,
+        "near_rhyme": 0.829929,
+        "perfect_rhyme": 0.17000985
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "S UW1 N"
+    },
+    {
+      "word": "dune",
+      "category": "perfect",
+      "score": 0.16903527,
+      "probabilities": {
+        "non_rhyme": 0.00006062777,
+        "near_rhyme": 0.83090407,
+        "perfect_rhyme": 0.16903527
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "D UW1 N"
+    },
+    {
+      "word": "aoun",
+      "category": "perfect",
+      "score": 0.16701317,
+      "probabilities": {
+        "non_rhyme": 0.00006108081,
+        "near_rhyme": 0.8329258,
+        "perfect_rhyme": 0.16701317
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "AW2 UW1 N"
+    },
+    {
+      "word": "thune",
+      "category": "perfect",
+      "score": 0.16522904,
+      "probabilities": {
+        "non_rhyme": 0.000060719623,
+        "near_rhyme": 0.8347103,
+        "perfect_rhyme": 0.16522904
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "TH UW1 N"
+    },
+    {
+      "word": "joon",
+      "category": "perfect",
+      "score": 0.16515054,
+      "probabilities": {
+        "non_rhyme": 0.00006105886,
+        "near_rhyme": 0.8347884,
+        "perfect_rhyme": 0.16515054
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "JH UW1 N"
+    },
+    {
+      "word": "june",
+      "category": "perfect",
+      "score": 0.16515054,
+      "probabilities": {
+        "non_rhyme": 0.00006105886,
+        "near_rhyme": 0.8347884,
+        "perfect_rhyme": 0.16515054
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "JH UW1 N"
+    }
+  ]
+}

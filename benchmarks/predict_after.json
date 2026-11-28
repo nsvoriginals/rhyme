@@ -1,0 +1,157 @@
+{
+  "query": "moon",
+  "results": [
+    {
+      "word": "toon",
+      "category": "perfect",
+      "score": 0.17025805,
+      "probabilities": {
+        "non_rhyme": 0.00006199027,
+        "near_rhyme": 0.8296799,
+        "perfect_rhyme": 0.17025805
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "T UW1 N"
+    },
+    {
+      "word": "toone",
+      "category": "perfect",
+      "score": 0.17025805,
+      "probabilities": {
+        "non_rhyme": 0.00006199027,
+        "near_rhyme": 0.8296799,
+        "perfect_rhyme": 0.17025805
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "T UW1 N"
+    },
+    {
+      "word": "tune",
+      "category": "perfect",
+      "score": 0.17025805,
+      "probabilities": {
+        "non_rhyme": 0.00006199027,
+        "near_rhyme": 0.8296799,
+        "perfect_rhyme": 0.17025805
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "T UW1 N"
+    },
+    {
+      "word": "soon",
+      "category": "perfect",
+      "score": 0.17000999,
+      "probabilities": {
+        "non_rhyme": 0.00006111148,
+        "near_rhyme": 0.8299289,
+        "perfect_rhyme": 0.17000999
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "S UW1 N"
+    },
+    {
+      "word": "suen",
+      "category": "perfect",
+      "score": 0.17000999,
+      "probabilities": {
+        "non_rhyme": 0.00006111148,
+        "near_rhyme": 0.8299289,
+        "perfect_rhyme": 0.17000999
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "S UW1 N"
+    },
+    {
+      "word": "dune",
+      "category": "perfect",
+      "score": 0.16903538,
+      "probabilities": {
+        "non_rhyme": 0.000060627714,
+        "near_rhyme": 0.830904,
+        "perfect_rhyme": 0.16903538
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "D UW1 N"
+    },
+    {
+      "word": "aoun",
+      "category": "perfect",
+      "score": 0.16701345,
+      "probabilities": {
+        "non_rhyme": 0.00006108091,
+        "near_rhyme": 0.83292556,
+        "perfect_rhyme": 0.16701345
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "AW2 UW1 N"
+    },
+    {
+      "word": "thune",
+      "category": "perfect",
+      "score": 0.16522904,
+      "probabilities": {
+        "non_rhyme": 0.000060719452,
+        "near_rhyme": 0.8347103,
+        "perfect_rhyme": 0.16522904
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "TH UW1 N"
+    },
+    {
+      "word": "joon",
+      "category": "perfect",
+      "score": 0.16515078,
+      "probabilities": {
+        "non_rhyme": 0.00006105885,
+        "near_rhyme": 0.83478814,
+        "perfect_rhyme": 0.16515078
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "JH UW1 N"
+    },
+    {
+      "word": "june",
+      "category": "perfect",
+      "score": 0.16515078,
+      "probabilities": {
+        "non_rhyme": 0.00006105885,
+        "near_rhyme": 0.83478814,
+        "perfect_rhyme": 0.16515078
+      },
+      "phonetic_score": 1.0,
+      "perfect": true,
+      "query_pronunciation": "M UW1 N",
+      "candidate_pronunciation": "JH UW1 N"
+    }
+  ],
+  "debug": {
+    "query_pronunciations": [
+      "M UW1 N"
+    ],
+    "candidate_count": 200,
+    "retrieval_ms": 6.5447,
+    "model_forward_ms": 132.8127,
+    "total_ms": 140.0496,
+    "truncation": "suffix",
+    "norm_first": true,
+    "layernorm_eps": 0.00001
+  }
+}

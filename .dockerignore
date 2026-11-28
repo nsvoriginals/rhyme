@@ -1,0 +1,8 @@
+target
+.git
+.gitignore
+**/*.log
+**/*.err
+pt_dis.txt
+benchmarks
+tests

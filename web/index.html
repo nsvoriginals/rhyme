@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RhymeLM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f5f7; --ink: #14161b; --mid: #5b6270; --faint: #a3a9b5;
+    --line: #dde0e6; --accent: #3550e8; --wave: #c9cedb;
+    --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0b0d11; --ink: #e8eaef; --mid: #9097a5; --faint: #5a6070;
+      --line: #1f232b; --accent: #8da2ff; --wave: #262b38;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b0d11; --ink: #e8eaef; --mid: #9097a5; --faint: #5a6070;
+    --line: #1f232b; --accent: #8da2ff; --wave: #262b38;
+  }
+
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font: 14px/1.6 var(--mono); transition: background .25s, color .25s;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  header { display: flex; justify-content: space-between; align-items: center; padding: 28px 0 0; }
+  .mark { font-weight: 500; letter-spacing: -.02em; }
+  .mark i { font-style: normal; color: var(--accent); }
+  .bar-right { display: flex; gap: 22px; align-items: center; color: var(--mid); font-size: 13px; }
+  .status::before { content: "●"; margin-right: 8px; color: var(--faint); }
+  .status.ok::before { color: var(--accent); }
+  .status.bad::before { color: #d9534f; }
+  #theme { color: var(--mid); transition: color .15s; }
+  #theme:hover { color: var(--ink); }
+
+  .stage { position: relative; margin: 36px 0 0; height: 11lh; font-size: 13px; line-height: 15px; height: 165px; overflow: hidden; }
+  .stage pre { position: absolute; inset: 0; margin: 0; font: inherit; line-height: inherit; white-space: pre; user-select: none; }
+  #wave { color: var(--wave); }
+  #peak { color: var(--accent); }
+  .probe { position: absolute; visibility: hidden; font: inherit; white-space: pre; }
+
+  h1 {
+    font: 400 clamp(44px, 9vw, 76px)/1 var(--serif); letter-spacing: -.02em; margin: 40px 0 10px;
+  }
+  .sub { color: var(--mid); max-width: 46ch; margin: 0 0 36px; }
+
+  .field { display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); transition: border-color .2s; }
+  .field:focus-within { border-color: var(--accent); }
+  .field input[type=text] {
+    flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ink);
+    font: 400 28px/1.4 var(--mono); padding: 10px 0; letter-spacing: -.02em;
+  }
+  .field input::placeholder { color: var(--faint); }
+  #submit { color: var(--accent); font-weight: 500; white-space: nowrap; padding: 6px 0; }
+  #submit:disabled { color: var(--faint); cursor: progress; }
+
+  .opts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 14px; color: var(--mid); font-size: 13px; }
+  .opts > div { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .seg button { color: var(--faint); padding: 2px 0; transition: color .15s; }
+  .seg button:hover { color: var(--ink); }
+  .seg button[aria-pressed=true] { color: var(--ink); box-shadow: 0 1px 0 var(--accent); }
+  .try button { color: var(--mid); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; transition: color .15s, text-decoration-color .15s; }
+  .try button:hover { color: var(--accent); text-decoration-color: var(--accent); }
+  label.chk { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  label.chk input { accent-color: var(--accent); margin: 0; }
+
+  .out { margin-top: 56px; min-height: 120px; }
+  .meta { display: flex; justify-content: space-between; color: var(--mid); font-size: 13px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .meta b { color: var(--ink); font-weight: 500; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { border-bottom: 1px solid var(--line); animation: in .35s ease both; }
+  @keyframes in { from { opacity: 0; } to { opacity: 1; } }
+  .row {
+    width: 100%; display: grid; grid-template-columns: 3ch 1fr auto 6ch 10ch; gap: 18px;
+    align-items: baseline; text-align: left; padding: 15px 0;
+  }
+  .row .n { color: var(--faint); font-size: 12px; }
+  .row .w { font: 400 26px/1.1 var(--serif); letter-spacing: -.01em; transition: color .15s; }
+  .row:hover .w { color: var(--accent); }
+  .row .b { letter-spacing: -.1em; }
+  .row .p { text-align: right; font-variant-numeric: tabular-nums; }
+  .row .c { color: var(--mid); font-size: 12.5px; }
+  .perfect { color: var(--accent); } .near { color: var(--ink); } .non { color: var(--faint); }
+  .detail { padding: 0 0 20px calc(3ch + 18px); color: var(--mid); font-size: 12.5px; display: grid; gap: 6px; }
+  .detail[hidden] { display: none; }
+  .detail .pr { color: var(--ink); overflow-wrap: anywhere; margin-bottom: 4px; }
+  .detail .l { display: grid; grid-template-columns: 11ch auto 7ch; gap: 14px; align-items: baseline; }
+  .detail .l span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+
+  .note { color: var(--mid); padding: 28px 0; }
+  .note b { display: block; color: var(--ink); font-weight: 500; }
+  .err b { color: #d9534f; }
+
+  .debug { margin-top: 40px; color: var(--mid); font-size: 12.5px; }
+  .debug dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 28px; margin: 10px 0 0; }
+  .debug dt { color: var(--faint); } .debug dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+
+  footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--faint); font-size: 12px; padding: 72px 0 36px; }
+
+  @media (max-width: 560px) {
+    .wrap { padding: 0 18px; }
+    .row { grid-template-columns: 1fr auto 6ch; gap: 12px; }
+    .row .n, .row .b { display: none; }
+    .row .c { grid-column: 1 / -1; margin-top: -6px; }
+    .detail { padding-left: 0; }
+    .field input[type=text] { font-size: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) { li { animation: none; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark">rhyme<i>lm</i></div>
+    <div class="bar-right">
+      <span id="status" class="status" role="status"><span id="statusText">connecting</span></span>
+      <button id="theme" type="button" aria-label="Switch color mode">dark</button>
+    </div>
+  </header>
+
+  <div class="stage" id="stage" aria-hidden="true">
+    <pre id="wave"></pre><pre id="peak"></pre>
+    <span class="probe" id="probe">MMMMMMMMMM</span>
+  </div>
+
+  <h1>Find the rhyme.</h1>
+  <p class="sub">Type a word and get ranked rhymes, scored by a Transformer that runs entirely in Rust.</p>
+
+  <form id="searchForm" autocomplete="off">
+    <div class="field">
+      <input id="word" type="text" placeholder="moon" spellcheck="false" aria-label="Word to rhyme">
+      <button id="submit" type="submit">Find rhymes</button>
+    </div>
+    <div class="opts">
+      <div class="try">try
+        <button type="button" data-word="moon">moon</button>
+        <button type="button" data-word="cat">cat</button>
+        <button type="button" data-word="day">day</button>
+        <button type="button" data-word="night">night</button>
+        <button type="button" data-word="orange">orange</button>
+      </div>
+      <div>
+        <span class="seg" id="topK" role="group" aria-label="Number of results">
+          <button type="button" data-k="5" aria-pressed="false">5</button>
+          <button type="button" data-k="10" aria-pressed="true">10</button>
+          <button type="button" data-k="20" aria-pressed="false">20</button>
+          <button type="button" data-k="50" aria-pressed="false">50</button>
+        </span>
+        <label class="chk"><input id="debug" type="checkbox"> timings</label>
+      </div>
+    </div>
+  </form>
+
+  <section class="out" id="out" aria-live="polite"></section>
+  <section class="debug" id="debugPanel" hidden></section>
+
+  <footer>
+    <span>safetensors → Rust → CPU</span>
+    <span id="footerInfo"></span>
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const state = { busy: false, k: 10 };
+const DEMO = /[?&]demo\b/.test(location.search);
+
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pct = (v) => Number.isFinite(Number(v)) ? (Number(v) * 100).toFixed(1) + "%" : "—";
+const ms = (v) => Number.isFinite(Number(v)) ? (Number(v) < 10 ? Number(v).toFixed(2) : Number(v).toFixed(1)) + " ms" : "—";
+const bar = (p, n = 12) => { const f = Math.round(Math.max(0, Math.min(1, Number(p) || 0)) * n); return "█".repeat(f) + "░".repeat(n - f); };
+
+/* ---------- theme ---------- */
+const root = document.documentElement;
+const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+function syncTheme() { $("theme").textContent = dark() ? "light" : "dark"; }
+try { const t = localStorage.getItem("rhymelm-theme"); if (t) root.dataset.theme = t; } catch (e) {}
+$("theme").addEventListener("click", () => {
+  const next = dark() ? "light" : "dark";
+  root.dataset.theme = next; syncTheme();
+  try { localStorage.setItem("rhymelm-theme", next); } catch (e) {}
+});
+syncTheme();
+
+/* ---------- ascii wave: two sources whose ripples interfere ---------- */
+const RAMP = " .·:-=+*#", PEAK = 6, ROWS = 11;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const W = { cols: 60, cw: 8, energy: 0.3, target: 0.3, t: 2, pulse: 0, pr: 0, last: 0, raf: 0 };
+
+function measure() {
+  W.cw = $("probe").getBoundingClientRect().width / 10 || 8;
+  W.cols = Math.max(24, Math.ceil($("stage").clientWidth / W.cw));
+}
+function draw() {
+  const { cols, t, energy } = W, cy = ROWS, f = 0.3 + energy * 0.1;
+  const ax = cols * 0.3, bx = cols * 0.7;
+  let base = "", peak = "";
+  for (let r = 0; r < ROWS; r++) {
+    const y = r * 2 + 1;
+    for (let c = 0; c < cols; c++) {
+      const dA = Math.hypot(c - ax, y - cy), dB = Math.hypot(c - bx, y - cy);
+      let n = (Math.cos(dA * f - t) + Math.cos(dB * f - t) + 2) / 4;
+      n *= Math.min(1, Math.sin(Math.PI * (c + 0.5) / cols) * 2.2);
+      if (W.pulse > 0.01) {
+        const d = (Math.hypot(c - cols / 2, y - cy) - W.pr) / 4;
+        n = Math.min(1, n + Math.exp(-d * d) * W.pulse * 0.7);
+      }
+      const i = Math.max(0, Math.min(RAMP.length - 1, Math.round(n * (RAMP.length - 1))));
+      if (i >= PEAK) { peak += RAMP[i]; base += " "; } else { base += RAMP[i]; peak += " "; }
+    }
+    base += "\n"; peak += "\n";
+  }
+  $("wave").textContent = base; $("peak").textContent = peak;
+}
+function frame(now) {
+  const dt = Math.min(0.05, (now - (W.last || now)) / 1000); W.last = now;
+  W.energy += (W.target - W.energy) * Math.min(1, dt * 3);
+  W.t += dt * (0.7 + W.energy * 2.6);
+  if (W.pulse > 0) { W.pr += dt * 46; W.pulse *= Math.pow(0.4, dt * 2); }
+  draw(); W.raf = requestAnimationFrame(frame);
+}
+function pulse() { W.pulse = 1; W.pr = 0; if (reduce) { W.t += 1.3; draw(); } }
+function setEnergy(v) { W.target = v; if (reduce) { W.t += 0.8; draw(); } }
+measure(); draw();
+new ResizeObserver(() => { measure(); draw(); }).observe($("stage"));
+if (document.fonts) document.fonts.ready.then(() => { measure(); draw(); });
+if (!reduce) W.raf = requestAnimationFrame(frame);
+
+/* ---------- api ---------- */
+function mock(word) {
+  const w = ["soon", "tune", "june", "spoon", "noon", "balloon", "cartoon", "maroon", "lagoon", "afternoon", "gone", "stone", "moan", "town", "loon", "dune", "bone", "phone", "zone", "noun"];
+  const k = state.k, res = w.slice(0, k).map((x, i) => {
+    const s = Math.max(0.03, 0.97 - i * 0.07), perfect = s > 0.6;
+    return { word: x, category: s > 0.6 ? "perfect" : s > 0.3 ? "near" : "non", score: s, candidate_pronunciation: x.toUpperCase().split("").join(" ") + "1",
+      probabilities: { perfect_rhyme: perfect ? s : s / 4, near_rhyme: perfect ? (1 - s) * 0.7 : s, non_rhyme: perfect ? (1 - s) * 0.3 : 1 - s - s / 4 } };
+  });
+  return { query: word, results: res, debug: $("debug").checked ? { total_ms: 4.8, retrieval_ms: 0.9, model_forward_ms: 3.7, candidate_count: 212, query_pronunciations: ["M UW1 N"], truncation: "right", norm_first: true, layernorm_eps: 1e-5 } : null };
+}
+async function health() {
+  try {
+    if (DEMO) { setStatus("ok", "demo data"); $("footerInfo").textContent = "preview without engine"; return; }
+    const res = await fetch("/api/health", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const d = await res.json();
+    setStatus("ok", "engine ready");
+    $("footerInfo").textContent = `${d.parameter_count.toLocaleString()} params, ${d.lexicon_words.toLocaleString()} words, ${d.lexicon_pronunciations.toLocaleString()} pronunciations`;
+  } catch (e) {
+    setStatus("bad", "engine offline");
+    $("footerInfo").textContent = "Start the server with: rhyme serve";
+  }
+}
+function setStatus(kind, text) {
+  $("status").className = "status " + kind; $("statusText").textContent = text;
+}
+
+/* ---------- render ---------- */
+function setBusy(b) {
+  state.busy = b; $("submit").disabled = b; $("submit").textContent = b ? "Searching…" : "Find rhymes";
+  setEnergy(b ? 1 : 0.3);
+}
+function renderError(msg) {
+  $("debugPanel").hidden = true;
+  $("out").innerHTML = `<div class="note err"><b>Request failed</b>${esc(msg)}. Check that the server is running, then try again.</div>`;
+}
+function render(data) {
+  const results = Array.isArray(data.results) ? data.results : [], debug = data.debug || null;
+  if (!results.length) {
+    $("out").innerHTML = `<div class="note"><b>No rhymes found for “${esc(data.query)}”</b>Try a word from the CMUdict lexicon.</div>`;
+  } else {
+    $("out").innerHTML = `
+      <div class="meta"><span><b>${results.length}</b> rhyme${results.length === 1 ? "" : "s"} for <b>${esc(data.query)}</b></span>${debug ? `<span>${ms(debug.total_ms)}</span>` : ""}</div>
+      <ol>${results.map((r, i) => {
+        const cat = r.category === "perfect" ? "perfect" : r.category === "near" ? "near" : "non";
+        const label = cat === "non" ? "non-rhyme" : cat;
+        const glyph = cat === "perfect" ? "●" : cat === "near" ? "◐" : "○";
+        const p = r.probabilities || {};
+        return `<li style="animation-delay:${Math.min(i * 30, 300)}ms">
+          <button class="row" aria-expanded="false">
+            <span class="n">${i + 1}</span>
+            <span class="w">${esc(r.word)}</span>
+            <span class="b ${cat}">${bar(r.score)}</span>
+            <span class="p">${pct(r.score)}</span>
+            <span class="c"><span class="${cat}">${glyph}</span> ${label}</span>
+          </button>
+          <div class="detail" hidden>
+            <div class="pr">${esc(r.candidate_pronunciation || "")}</div>
+            <div class="l"><span>perfect</span><span class="perfect">${bar(p.perfect_rhyme, 20)}</span><span>${pct(p.perfect_rhyme)}</span></div>
+            <div class="l"><span>near</span><span class="near">${bar(p.near_rhyme, 20)}</span><span>${pct(p.near_rhyme)}</span></div>
+            <div class="l"><span>non-rhyme</span><span class="non">${bar(p.non_rhyme, 20)}</span><span>${pct(p.non_rhyme)}</span></div>
+          </div></li>`;
+      }).join("")}</ol>`;
+  }
+  const dp = $("debugPanel");
+  if (debug) {
+    dp.hidden = false;
+    dp.innerHTML = `<dl>
+      <dt>query pronunciations</dt><dd>${esc((debug.query_pronunciations || []).join(" | "))}</dd>
+      <dt>candidate pairs</dt><dd>${esc(debug.candidate_count)}</dd>
+      <dt>retrieval</dt><dd>${ms(debug.retrieval_ms)}</dd>
+      <dt>model forward</dt><dd>${ms(debug.model_forward_ms)}</dd>
+      <dt>total</dt><dd>${ms(debug.total_ms)}</dd>
+      <dt>truncation</dt><dd>${esc(debug.truncation)}</dd>
+      <dt>norm_first</dt><dd>${esc(debug.norm_first)}</dd>
+      <dt>LayerNorm eps</dt><dd>${esc(debug.layernorm_eps)}</dd></dl>`;
+  } else dp.hidden = true;
+}
+
+async function predict(word) {
+  if (!word || state.busy) return;
+  setBusy(true);
+  $("out").innerHTML = `<div class="note"><b>Searching…</b>Retrieving candidates, then scoring each pair.</div>`;
+  $("debugPanel").hidden = true;
+  try {
+    let data;
+    if (DEMO) { await new Promise((r) => setTimeout(r, 900)); data = mock(word); }
+    else {
+      const res = await fetch("/api/predict", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ word, top_k: state.k, debug: $("debug").checked })
+      });
+      data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    }
+    render(data); pulse();
+  } catch (err) {
+    renderError(err.message || String(err));
+  } finally { setBusy(false); }
+}
+
+/* ---------- events ---------- */
+$("searchForm").addEventListener("submit", (e) => { e.preventDefault(); predict($("word").value.trim()); });
+document.querySelectorAll(".try button").forEach((b) => b.addEventListener("click", () => { $("word").value = b.dataset.word; predict(b.dataset.word); }));
+$("topK").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.k = Number(b.dataset.k);
+  $("topK").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  if ($("word").value.trim()) predict($("word").value.trim());
+});
+$("debug").addEventListener("change", () => { if ($("word").value.trim()) predict($("word").value.trim()); });
+$("out").addEventListener("click", (e) => {
+  const row = e.target.closest(".row"); if (!row) return;
+  const d = row.nextElementSibling, open = d.hidden;
+  d.hidden = !open; row.setAttribute("aria-expanded", String(open));
+});
+
+health();
+$("word").focus();
+</script>
+</body>
+</html>
