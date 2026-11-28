@@ -29,6 +29,12 @@ pub struct RetrievalResult {
     pub candidates: Vec<Candidate>,
 }
 
+/// Hard cap on perfect rhymes kept even when `max_candidates` is small.
+///
+/// The candidate pool must never silently drop a perfect rhyme: the pool is
+/// truncated before the model scores it, so a dropped row can never come back.
+const MAX_PERFECT_CANDIDATES: usize = 400;
+
 #[derive(Debug, Clone, Copy)]
 pub struct RetrievalConfig {
     pub max_candidates: usize,
@@ -244,7 +250,16 @@ impl RhymeIndex {
                 .then_with(|| a.word.cmp(&b.word))
                 .then_with(|| a.candidate_pron_idx.cmp(&b.candidate_pron_idx))
         });
-        candidates.truncate(config.max_candidates);
+        // `sort_by` puts perfect rhymes first, so the perfect set is a prefix.
+        // Keep all of it (up to a hard bound) before filling the remainder with
+        // near rhymes. Otherwise the cap is applied in alphabetical order among
+        // equally-perfect rhymes, which silently drops real answers before the
+        // model ever sees them: `moon --top-k 5` lost `toon`/`toone`/`tune`.
+        let perfect_count = candidates.iter().take_while(|c| c.perfect).count();
+        let budget = config
+            .max_candidates
+            .max(perfect_count.min(MAX_PERFECT_CANDIDATES));
+        candidates.truncate(budget);
 
         Ok(RetrievalResult {
             normalized_query: lookup.word,

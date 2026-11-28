@@ -3,5 +3,8 @@ services:
     name: rhyme
     runtime: docker
     plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /api/health
     autoDeploy: true

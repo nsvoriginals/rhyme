@@ -598,3 +598,27 @@ The original "before" benchmark was the reference `Model::forward` loop, which a
 **Before:** `forward_batch_100` 39.983 ms / 2,501.1 units/s; e2e p50 89.555 ms (`benchmarks/results_audit_broken.json`)
 **After:** `forward_batch_100` 50.255 ms / 1,989.9 units/s; e2e p50 101.609 ms (`benchmarks/results_audit_highprio.json`)
 **Verification:** `git checkout -- src/batched.rs`; `cargo run --release --bin check` → `prob_diff=0.000000`, `cls_diff=0.000001`; `git status --short` showed no modified source files.
+
+---
+
+### [2026-11-28 12:40] Stop the candidate cap from dropping perfect rhymes
+
+**File(s):** `src/retrieval.rs` (new `MAX_PERFECT_CANDIDATES` const above `RetrievalConfig`, lines 32–38; truncation in `RhymeIndex::retrieve`, lines ~250–262)
+
+**What changed:**
+`RhymeIndex::retrieve` used to end with `candidates.truncate(config.max_candidates)`. The pool is sorted by `(perfect, phonetic_score, word)`, so among perfect rhymes — where every `phonetic_score` is exactly `1.0` — the tie-break is the word string, i.e. alphabetical. The code now counts the leading perfect-rhyme prefix and truncates to `max(max_candidates, min(perfect_count, 400))` instead. In plain English: every perfect rhyme is kept before the near-rhyme budget is applied, with a 400-row hard bound so a pathological query cannot blow up the batch.
+
+**Why:**
+`max_candidates` is derived from the requested `top_k` in `inference.rs` (`(top_k * 20).clamp(100, 500)`). At `top_k=5` that is only 100 rows, but `moon` has 113 perfect rhymes. Truncating alphabetically kept `aoun`, `boon`, … and cut `toon`/`toone`/`tune`, so the three best answers were removed before the model ever scored them. The visible symptom was that `--top-k 5` was not a prefix of `--top-k 6`, which is a clear correctness bug for a ranking demo.
+
+**Before:** `predict moon --top-k 5` → `soon, suen, dune, aoun, joon` (best three missing); `candidate_count` at `top_k=5` = 100
+**After:** `predict moon --top-k 5` → `toon, toone, tune, soon, suen`; `candidate_count` = 113. `top_k=6` and `top_k=10` rankings are unchanged, and `top_k=10` still retrieves exactly 200 candidates, so the audit benchmark numbers remain valid.
+**Verification:**
+```text
+$ .\target\release\rhyme.exe predict moon --top-k 5 --debug
+"candidate_count": 113
+$ .\target\release\rhyme.exe score cat hat
+"near_rhyme": 0.9946278929710388, "non_rhyme": 7.035637736407807e-6
+$ cargo test --release
+```
+`cargo test --release` is green except `special_ids_match_config`, which is a pre-existing failure: it hardcodes `vocab.id("UW1") == 68` and `vocab.len() == 74`, while the shipped `vocab.json` yields `67`. Verified pre-existing by stashing this change and re-running the test (`left: 67, right: 68`). Not fixed here because it is unrelated to retrieval and the golden scores show the live vocabulary mapping is correct.
