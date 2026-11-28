@@ -1,0 +1,178 @@
+{
+  "generated_at_unix_s": 1795848459,
+  "machine": {
+    "os": "windows",
+    "arch": "x86_64",
+    "cpu": "Intel64 Family 6 Model 58 Stepping 9, GenuineIntel",
+    "available_parallelism": 4
+  },
+  "runtime": {
+    "artifact_dir": "./artifacts",
+    "norm_first": true,
+    "layernorm_eps": 0.00001,
+    "classifier_activation": "Gelu",
+    "truncation": "Suffix",
+    "benchmark_word": "moon",
+    "top_k": 10
+  },
+  "load": {
+    "config_ms": 0.24649999999999997,
+    "vocab_ms": 0.2396,
+    "lexicon_ms": 1195.9706999999999,
+    "weights_ms": 2.0688,
+    "index_ms": 960.2716,
+    "total_ms": 2158.8361,
+    "parameter_count": 295939,
+    "weight_bytes": 1183756,
+    "vocab_size": 74,
+    "lexicon_words": 115533,
+    "lexicon_pronunciations": 124996
+  },
+  "reload_ms": 2320.1856,
+  "peak_working_set_bytes": 525266944,
+  "scenarios": [
+    {
+      "name": "tokenize_pair",
+      "batch_size": null,
+      "units_per_iteration": 1,
+      "latency": {
+        "count": 30,
+        "mean_ms": 0.0012733333333333327,
+        "p50_ms": 0.0013,
+        "p95_ms": 0.0014,
+        "p99_ms": 0.0014,
+        "min_ms": 0.0012,
+        "max_ms": 0.0014
+      },
+      "iterations_per_sec": 785340.3141361261,
+      "units_per_sec": 785340.3141361261,
+      "notes": "One [CLS] q [SEP] c [SEP] tokenization + padding."
+    },
+    {
+      "name": "candidate_retrieval",
+      "batch_size": null,
+      "units_per_iteration": 1,
+      "latency": {
+        "count": 30,
+        "mean_ms": 8.13965,
+        "p50_ms": 5.9491,
+        "p95_ms": 22.3688,
+        "p99_ms": 26.2932,
+        "min_ms": 5.3422,
+        "max_ms": 26.2932
+      },
+      "iterations_per_sec": 122.85540533069604,
+      "units_per_sec": 122.85540533069604,
+      "notes": "Phonetic index lookup and near-rhyme scoring for one query word."
+    },
+    {
+      "name": "full_candidate_retrieval",
+      "batch_size": null,
+      "units_per_iteration": 1,
+      "latency": {
+        "count": 10,
+        "mean_ms": 29.601960000000002,
+        "p50_ms": 27.9209,
+        "p95_ms": 47.7188,
+        "p99_ms": 47.7188,
+        "min_ms": 22.0866,
+        "max_ms": 47.7188
+      },
+      "iterations_per_sec": 33.781546897570294,
+      "units_per_sec": 33.781546897570294,
+      "notes": "Unsampled bucket scan with max_candidates=1000 and min score 0; sample count capped at 10."
+    },
+    {
+      "name": "forward_batch_1",
+      "batch_size": 1,
+      "units_per_iteration": 1,
+      "latency": {
+        "count": 30,
+        "mean_ms": 7.560836666666666,
+        "p50_ms": 1.7331,
+        "p95_ms": 45.3931,
+        "p99_ms": 50.2369,
+        "min_ms": 1.2683,
+        "max_ms": 50.2369
+      },
+      "iterations_per_sec": 132.2604949804938,
+      "units_per_sec": 132.2604949804938,
+      "notes": "Model forward pass; baseline forward_batch loops over sequences."
+    },
+    {
+      "name": "forward_batch_10",
+      "batch_size": 10,
+      "units_per_iteration": 10,
+      "latency": {
+        "count": 30,
+        "mean_ms": 43.24800000000001,
+        "p50_ms": 31.1793,
+        "p95_ms": 147.7707,
+        "p99_ms": 163.5849,
+        "min_ms": 6.3962,
+        "max_ms": 163.5849
+      },
+      "iterations_per_sec": 23.12245652978172,
+      "units_per_sec": 231.22456529781718,
+      "notes": "Model forward pass; baseline forward_batch loops over sequences."
+    },
+    {
+      "name": "forward_batch_50",
+      "batch_size": 50,
+      "units_per_iteration": 50,
+      "latency": {
+        "count": 30,
+        "mean_ms": 152.4424666666667,
+        "p50_ms": 142.73669999999998,
+        "p95_ms": 417.0354,
+        "p99_ms": 449.9152,
+        "min_ms": 29.785,
+        "max_ms": 449.9152
+      },
+      "iterations_per_sec": 6.55985186979831,
+      "units_per_sec": 327.9925934899155,
+      "notes": "Model forward pass; baseline forward_batch loops over sequences."
+    },
+    {
+      "name": "forward_batch_100",
+      "batch_size": 100,
+      "units_per_iteration": 100,
+      "latency": {
+        "count": 30,
+        "mean_ms": 64.91747666666667,
+        "p50_ms": 61.114000000000004,
+        "p95_ms": 70.7135,
+        "p99_ms": 188.0179,
+        "min_ms": 49.8519,
+        "max_ms": 188.0179
+      },
+      "iterations_per_sec": 15.404172363857025,
+      "units_per_sec": 1540.4172363857026,
+      "notes": "Model forward pass; baseline forward_batch loops over sequences."
+    },
+    {
+      "name": "end_to_end_predict",
+      "batch_size": null,
+      "units_per_iteration": 1,
+      "latency": {
+        "count": 30,
+        "mean_ms": 121.69588999999999,
+        "p50_ms": 116.0395,
+        "p95_ms": 162.4682,
+        "p99_ms": 225.0883,
+        "min_ms": 95.88810000000001,
+        "max_ms": 225.0883
+      },
+      "iterations_per_sec": 8.217204377239035,
+      "units_per_sec": 8.217204377239035,
+      "notes": "Retrieval + tokenization + forward + ranking for one query."
+    }
+  ],
+  "notes": [
+    "All timings are wall-clock measurements from std::time::Instant.",
+    "Warm-up iterations are excluded from the reported samples.",
+    "forward_batch is a loop over single-sequence forwards in this baseline.",
+    "Percentiles use nearest-rank on sorted samples.",
+    "Peak working set is process-wide, not model-only."
+  ]
+}
